@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeLine Hospital Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE STYLES ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Modern Hospital Color Palette */
+      --primary: #2a7f8f;        /* Teal Blue - Calming & Professional */
+      --primary-dark: #1e5f6b;   /* Darker Teal */
+      --primary-light: #4fa3b3;  /* Light Teal */
+      --secondary: #f0b7a0;      /* Soft Peach - Warmth */
+      --accent: #ff6b6b;         /* Coral Red - Emergency/Alerts */
+      --success: #2ecc71;        /* Green - Confirmed/Paid */
+      --warning: #f39c12;         /* Orange - Pending */
+      --danger: #e74c3c;         /* Red - Alerts */
+      
+      /* Neutral Colors */
+      --bg-light: #f8fafc;       /* Very Light Blue-Gray - Main Background */
+      --bg-card: #ffffff;        /* Pure White - Cards */
+      --bg-sidebar: #1a2e35;     /* Dark Teal - Sidebar */
+      --text-dark: #2c3e50;      /* Dark Blue-Gray - Primary Text */
+      --text-muted: #6c7a89;     /* Muted Gray - Secondary Text */
+      --text-light: #ecf0f1;     /* Light Gray - Text on Dark */
+      --border-light: #e9ecef;   /* Light Gray - Borders */
+      
+      /* Shadows & Effects */
+      --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --shadow-hover: 0 15px 25px rgba(42,127,143,0.15);
+      
+      /* Spacing */
+      --space-xs: 0.5rem;
+      --space-sm: 0.75rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      
+      /* Border Radius */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 20px;
+      
+      /* Transitions */
+      --transition-fast: 0.2s ease;
+      --transition-normal: 0.3s ease;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: var(--text-dark);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ===== PAGE SELECTOR ===== */
+    .page-selector {
+      background: white;
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .selector-brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .selector-controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .page-dropdown {
+      padding: 0.5rem 1rem;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      background: white;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .page-dropdown:hover {
+      border-color: var(--primary);
+    }
+
+    .page-dropdown:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(42,127,143,0.1);
+    }
+
+    .view-badge {
+      background: var(--primary-light);
+      color: white;
+      padding: 0.25rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ===== LAYOUT ===== */
+    .shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: calc(100vh - 60px);
+      max-width: 1600px;
+      margin: 0 auto;
+      background: var(--bg-light);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      background: linear-gradient(180deg, var(--bg-sidebar) 0%, #0f1e24 100%);
+      color: var(--text-light);
+      padding: var(--space-xl) var(--space-md);
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding: var(--space-md) 0;
+      margin-bottom: var(--space-lg);
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(5px);
+    }
+
+    .userchip {
+      background: rgba(255,255,255,0.08);
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-xl);
+      font-size: 0.95rem;
+      border-left: 4px solid var(--secondary);
+      color: var(--text-light);
+      backdrop-filter: blur(5px);
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav a {
+      color: var(--text-light);
+      text-decoration: none;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      transition: all var(--transition-normal);
+      font-weight: 500;
+      opacity: 0.8;
+      cursor: pointer;
+    }
+
+    .nav a:hover {
+      background: rgba(255,255,255,0.15);
+      opacity: 1;
+      transform: translateX(5px);
+    }
+
+    .nav a.active {
+      background: var(--primary);
+      color: white;
+      opacity: 1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      padding: var(--space-xl);
+      background: var(--bg-light);
+      overflow-y: auto;
+      max-height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-xl);
+      padding-bottom: var(--space-md);
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .top h1 {
+      margin: 0;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===== GRID SYSTEM ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .col-1 { grid-column: span 1; }
+    .col-2 { grid-column: span 2; }
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+    .col-9 { grid-column: span 9; }
+    .col-10 { grid-column: span 10; }
+    .col-11 { grid-column: span 11; }
+    .col-12 { grid-column: span 12; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-normal);
+      border: 1px solid var(--border-light);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary-light);
+    }
+
+    .card.panel {
+      background: white;
+      border-top: 4px solid var(--primary);
+    }
+
+    .card h3 {
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-xs);
+      border-bottom: 2px solid var(--border-light);
+      color: var(--primary-dark);
+    }
+
+    /* KPI Cards */
+    .kpi {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+      margin: var(--space-sm) 0;
+    }
+
+    .kpi-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== FORMS ===== */
+    .field {
+      margin-bottom: var(--space-md);
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: var(--space-xs);
+      font-weight: 500;
+      color: var(--text-dark);
+      font-size: 0.95rem;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: all var(--transition-fast);
+      background: white;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(42,127,143,0.1);
+    }
+
+    button, .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: var(--shadow-sm);
+    }
+
+    button:hover, .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-muted {
+      background: var(--text-muted);
+      color: white;
+    }
+
+    .btn-muted:hover {
+      background: #5a6877;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .table th {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      padding: var(--space-md);
+      text-align: left;
+    }
+
+    .table td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-dark);
+    }
+
+    .table tr:hover {
+      background: rgba(42,127,143,0.05);
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: white;
+      letter-spacing: 0.3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ===== LISTS ===== */
+    .list {
+      list-style: none;
+    }
+
+    .list li {
+      padding: var(--space-sm) 0;
+      border-bottom: 1px dashed var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .list li:last-child {
+      border-bottom: none;
+    }
+
+    /* ===== LOGIN PAGE ===== */
+    .login-wrap {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: var(--space-md);
+    }
+
+    .login-card {
+      max-width: 450px;
+      width: 100%;
+      padding: var(--space-xl);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    /* ===== SOS PAGE ===== */
+    .sos-box {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+      border: 2px solid var(--danger);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+      70% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+    }
+
+    .countdown {
+      font-size: 3rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--danger);
+      margin: var(--space-lg) 0;
+    }
+
+    .progress {
+      height: 8px;
+      background: var(--border-light);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: var(--space-md) 0;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: var(--danger);
+      animation: shrink 16s linear forwards;
+    }
+
+    @keyframes shrink {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    /* ===== SLOT LIVE SECTION ===== */
+    .slot-live {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: var(--space-sm);
+    }
+
+    .slot-live .list li {
+      background: linear-gradient(90deg, rgba(42,127,143,0.05) 0%, transparent 100%);
+      margin-bottom: 2px;
+      padding: var(--space-sm);
+    }
+
+    /* ===== SKIP LINK ===== */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--primary);
+      color: white;
+      padding: var(--space-sm);
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* ===== PAGE CONTAINER ===== */
+    .page-container {
+      display: block;
+    }
+
+    .page-container.hidden {
+      display: none;
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 1024px) {
+      .shell {
+        grid-template-columns: 240px 1fr;
+      }
+      
+      .grid {
+        gap: var(--space-md);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      
+      [class*="col-"] {
+        grid-column: span 12;
+      }
+      
+      .top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+      }
+      
+      .login-card {
+        margin: var(--space-md);
+        padding: var(--space-lg);
+      }
+
+      .selector-controls {
+        width: 100%;
+      }
+
+      .page-dropdown {
+        width: 100%;
+      }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    /* ===== UTILITY CLASSES ===== */
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .note {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .alert-box {
+      background: var(--danger);
+      color: white;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Page Selector -->
+  <div class="page-selector">
+    <div class="selector-brand">
+      <span>🏥 LifeLine HMS</span>
+    </div>
+    <div class="selector-controls">
+      <select id="pageSelector" class="page-dropdown" onchange="changePage(this.value)">
+        <option value="dashboard">📊 Dashboard</option>
+        <option value="appointments">📅 Appointments</option>
+        <option value="records">📋 Medical Records</option>
+        <option value="doctors">👨‍⚕️ Doctor Directory</option>
+        <option value="prescriptions">💊 Prescription Refill</option>
+        <option value="billing">💰 Billing & Payments</option>
+        <option value="admin">⚙️ Admin Panel</option>
+        <option value="sos">🚨 SOS Emergency</option>
+        <option value="emergency">🚑 Emergency Dispatched</option>
+        <option value="login">🔐 Login</option>
+      </select>
+      <span class="view-badge" id="currentPageBadge">Dashboard</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="dashboard-page" class="page-container">
+    <div class="shell">
+      <aside class="sidebar" aria-label="Main Navigation">
+        <div class="brand">🏥 LifeLine HMS</div>
+        <div class="userchip">
+          <span>👤 Welcome, Patient User</span>
+          <small style="display: block; opacity: 0.7;">ID: P-2024-001</small>
+        </div>
+        
+        <nav class="nav">
+          <a class="active" onclick="changePage('dashboard')">📊 Dashboard</a>
+          <a onclick="changePage('appointments')">📅 Appointments</a>
+          <a onclick="changePage('records')">📋 Medical Records</a>
+          <a onclick="changePage('doctors')">👨‍⚕️ Doctor Directory</a>
+          <a onclick="changePage('prescriptions')">💊 Prescription Refill</a>
+          <a onclick="changePage('billing')">💰 Billing & Payments</a>
+          <a onclick="changePage('admin')">⚙️ Admin Panel</a>
+          <a onclick="changePage('login')">🚪 Logout</a>
+        </nav>
+      </aside>
+
+      <main id="main" class="main">
+        <header class="top">
+          <div>
+            <h1>Central Dashboard</h1>
+            <p class="note">Unified hub for emergency and routine medical services</p>
+          </div>
+          <span class="badge">🟢 Live • Updated Now</span>
+        </header>
+
+        <section class="grid" aria-label="Overview">
+          <article class="card panel col-4">
+            <h3>📅 Appointments</h3>
+            <p class="kpi">06</p>
+            <p class="kpi-sub">Scheduled consultations today</p>
+            <small class="note">↑ 2 from yesterday</small>
+          </article>
+
+          <article class="card panel col-4">
+            <h3>👨‍⚕️ Available Doctors</h3>
+            <p class="kpi">24</p>
+            <p class="kpi-sub">Across all specialties</p>
+            <small class="note">8 on emergency duty</small>
+          </article>
+
+          <article class="card panel col-4">
+            <h3>⚡ Urgent Slots</h3>
+            <p class="kpi">11</p>
+            <p class="kpi-sub">Fast-track checkup capacity</p>
+            <small class="note">Available within 2 hours</small>
+          </article>
+
+          <article class="card col-12 sos-box">
+            <h3>🚨 SOS Emergency</h3>
+            <p>Trigger immediate emergency flow with audible alert and 10-20 second cancellation window.</p>
+            <div class="form-actions" style="display: flex; gap: 1rem; margin-top: 1rem;">
+              <a class="btn btn-danger pulse" onclick="changePage('sos')">🚨 Activate SOS Emergency</a>
+              <a class="btn btn-muted" href="#">📞 Emergency Contacts</a>
+            </div>
+          </article>
+
+          <article class="card panel col-7">
+            <h3>🏥 Live Hospital Slots</h3>
+            <p class="note">Real-time availability updates</p>
+            <div class="slot-live" aria-live="polite">
+              <ul class="list">
+                <li><span>🏥 CityCare Hospital - Fast Track</span> <span class="badge" style="background: var(--success);">5 seats</span></li>
+                <li><span>🏥 Metro Lifeline - Emergency OPD</span> <span class="badge" style="background: var(--warning);">3 seats</span></li>
+                <li><span>🏥 Green Valley - Urgent Checkup</span> <span class="badge" style="background: var(--success);">7 seats</span></li>
+                <li><span>🏥 CityCare Hospital - Fast Track</span> <span class="badge" style="background: var(--success);">4 seats</span></li>
+                <li><span>🏥 Metro Lifeline - Emergency OPD</span> <span class="badge" style="background: var(--danger);">2 seats</span></li>
+                <li><span>🏥 Green Valley - Urgent Checkup</span> <span class="badge" style="background: var(--success);">6 seats</span></li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card panel col-5">
+            <h3>🔗 Quick Access</h3>
+            <ul class="list">
+              <li><a onclick="changePage('appointments')" style="text-decoration: none; color: var(--primary); cursor: pointer;">📅 Book appointment with specialists</a></li>
+              <li><a onclick="changePage('records')" style="text-decoration: none; color: var(--primary); cursor: pointer;">📋 Access digital medical records</a></li>
+              <li><a onclick="changePage('doctors')" style="text-decoration: none; color: var(--primary); cursor: pointer;">🔍 Search doctor directory</a></li>
+              <li><a onclick="changePage('prescriptions')" style="text-decoration: none; color: var(--primary); cursor: pointer;">💊 Request prescription refill</a></li>
+              <li><a onclick="changePage('billing')" style="text-decoration: none; color: var(--primary); cursor: pointer;">💰 Manage invoices and payments</a></li>
+            </ul>
+            
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px dashed var(--border-light);">
+              <p class="note"><strong>💡 Today's Tip:</strong> You can now book video consultations with specialists.</p>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- APPOINTMENTS PAGE -->
+  <div id="appointments-page" class="page-container hidden">
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">🏥 LifeLine HMS</div>
+        <div class="userchip">
+          <span>👤 Patient User</span>
+          <small style="display: block; opacity: 0.7;">ID: P-2024-001</small>
+        </div>
+        
+        <nav class="nav">
+          <a onclick="changePage('dashboard')">📊 Dashboard</a>
+          <a class="active" onclick="changePage('appointments')">📅 Appointments</a>
+          <a onclick="changePage('records')">📋 Medical Records</a>
+          <a onclick="changePage('doctors')">👨‍⚕️ Doctor Directory</a>
+          <a onclick="changePage('prescriptions')">💊 Prescription Refill</a>
+          <a onclick="changePage('billing')">💰 Billing & Payments</a>
+          <a onclick="changePage('admin')">⚙️ Admin Panel</a>
+          <a onclick="changePage('login')">🚪 Logout</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="top">
+          <div>
+            <h1>Online Appointment Booking</h1>
+            <p class="note">Schedule your consultation with specialists</p>
+          </div>
+          <span class="badge">📅 Doctor Availability</span>
+        </header>
+
+        <section class="grid">
+          <article class="card panel col-6">
+            <h3>📝 Book New Appointment</h3>
+            <form onsubmit="event.preventDefault(); alert('Appointment Booked Successfully!');">
+              <div class="field">
+                <label for="doctor">👨‍⚕️ Select Doctor</label>
+                <select id="doctor" required>
+                  <option value="" disabled selected>-- Choose a doctor --</option>
+                  <option>Dr. Aisha Khan (Cardiology)</option>
+                  <option>Dr. Rahul Sen (Neurology)</option>
+                  <option>Dr. Meera Iyer (Pediatrics)</option>
+                  <option>Dr. Karan Malhotra (Emergency)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="date">📆 Preferred Date</label>
+                <input id="date" type="date" required />
+              </div>
+
+              <div class="field">
+                <label for="time">⏰ Preferred Time</label>
+                <input id="time" type="time" required />
+              </div>
+
+              <button type="submit">✅ Confirm Booking</button>
+            </form>
+          </article>
+
+          <article class="card panel col-6">
+            <h3>📅 Upcoming Appointments</h3>
+            <ul class="list">
+              <li>
+                <div><strong>2026-03-05 11:00</strong><br><small>Dr. Aisha Khan (Cardiology)</small></div>
+                <span class="badge" style="background: var(--success);">Confirmed</span>
+              </li>
+              <li>
+                <div><strong>2026-03-09 10:30</strong><br><small>Dr. Rahul Sen (Neurology)</small></div>
+                <span class="badge" style="background: var(--warning);">Pending</span>
+              </li>
+              <li>
+                <div><strong>2026-03-13 12:00</strong><br><small>Dr. Meera Iyer (Pediatrics)</small></div>
+                <span class="badge" style="background: var(--success);">Confirmed</span>
+              </li>
+            </ul>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MEDICAL RECORDS PAGE -->
+  <div id="records-page" class="page-container hidden">
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">🏥 LifeLine HMS</div>
+        <div class="userchip">
+          <span>👤 Patient User</span>
+          <small style="display: block; opacity: 0.7;">ID: P-2024-001</small>
+        </div>
+        
+        <nav class="nav">
+          <a onclick="changePage('dashboard')">📊 Dashboard</a>
+          <a onclick="changePage('appointments')">📅 Appointments</a>
+          <a class="active" onclick="changePage('records')">📋 Medical Records</a>
+          <a onclick="changePage('doctors')">👨‍⚕️ Doctor Directory</a>
+          <a onclick="changePage('prescriptions')">💊 Prescription Refill</a>
+          <a onclick="changePage('billing')">💰 Billing & Payments</a>
+          <a onclick="changePage('admin')">⚙️ Admin Panel</a>
+          <a onclick="changePage('login')">🚪 Logout</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="top">
+          <div>
+            <h1>Digital Medical Records</h1>
+            <p class="note">Secure Archive • Confidential</p>
+          </div>
+          <span class="badge">🔒 Secure Archive</span>
+        </header>
+
+        <section class="grid">
+          <article class="card panel col-7">
+            <h3>📋 Consultation History</h3>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Summary</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>2026-02-20</td>
+                    <td>Dr. Aisha Khan</td>
+                    <td>Hypertension controlled, continue medication.</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-11</td>
+                    <td>Dr. Meera Iyer</td>
+                    <td>Routine checkup normal.</td>
+                  </tr>
+                  <tr>
+                    <td>2025-12-02</td>
+                    <td>Dr. Rahul Sen</td>
+                    <td>Follow-up advised after MRI review.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card panel col-5">
+            <h3>🔬 Lab Reports</h3>
+            <ul class="list">
+              <li>CBC - Normal <span class="badge" style="background: var(--success);">Reviewed</span></li>
+              <li>Lipid Profile - Borderline <span class="badge" style="background: var(--warning);">Action Needed</span></li>
+              <li>Blood Sugar - Stable <span class="badge" style="background: var(--success);">Reviewed</span></li>
+            </ul>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- DOCTORS DIRECTORY PAGE -->
+  <div id="doctors-page" class="page-container hidden">
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">🏥 LifeLine HMS</div>
+        <div class="userchip">
+          <span>👤 Patient User</span>
+          <small style="display: block; opacity: 0.7;">ID: P-2024-001</small>
+        </div>
+        
+        <nav class="nav">
+          <a onclick="changePage('dashboard')">📊 Dashboard</a>
+          <a onclick="changePage('appointments')">📅 Appointments</a>
+          <a onclick="changePage('records')">📋 Medical Records</a>
+          <a class="active" onclick="changePage('doctors')">👨‍⚕️ Doctor Directory</a>
+          <a onclick="changePage('prescriptions')">💊 Prescription Refill</a>
+          <a onclick="changePage('billing')">💰 Billing & Payments</a>
+          <a onclick="changePage('admin')">⚙️ Admin Panel</a>
+          <a onclick="changePage('login')">🚪 Logout</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="top">
+          <div>
+            <h1>Doctor Directory</h1>
+            <p class="note">Find and connect with our medical specialists</p>
+          </div>
+          <span class="badge">🔍 Searchable Index</span>
+        </header>
+
+        <section class="grid">
+          <article class="card panel col-12">
+            <h3>🔎 Find a Doctor</h3>
+            <form class="grid" onsubmit="event.preventDefault(); alert('Search functionality would filter doctors');" style="gap: 1rem;">
+              <div class="col-5">
+                <label for="search">Search by Name</label>
+                <input id="search" type="text" placeholder="e.g. Dr. Khan" />
+              </div>
+              
+              <div class="col-4">
+                <label for="spec">Specialization</label>
+                <select id="spec">
+                  <option>All Specializations</option>
+                  <option>Cardiology</option>
+                  <option>Neurology</option>
+                  <option>Pediatrics</option>
+                  <option>Orthopedics</option>
+                  <option>Emergency Medicine</option>
+                </select>
+              </div>
+              
+              <div class="col-3" style="display:flex; align-items
